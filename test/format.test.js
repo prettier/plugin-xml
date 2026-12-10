@@ -104,3 +104,12 @@ test("xmlQuoteAttributes => double", async () => {
 
   expect(formatted).toMatchSnapshot();
 });
+
+test("xmlWhitespaceSensitivity => ignore keeps non-XML whitespace", async () => {
+  const nbsp = "\u00a0";
+  const formatted = await format(`<a>${nbsp}text${nbsp}</a>`, {
+    xmlWhitespaceSensitivity: "ignore"
+  });
+
+  expect(formatted).toBe(`<a>${nbsp}text${nbsp}</a>\n`);
+});
