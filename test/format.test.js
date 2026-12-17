@@ -104,3 +104,12 @@ test("xmlQuoteAttributes => double", async () => {
 
   expect(formatted).toMatchSnapshot();
 });
+
+test("xmlWhitespaceSensitivity => preserve indents child elements in mixed content", async () => {
+  const content = "<a>\n  Text\n  <b>\n    <c />\n  </b>\n</a>\n";
+  const formatted = await format(content, {
+    xmlWhitespaceSensitivity: "preserve"
+  });
+
+  expect(formatted).toBe(content);
+});
