@@ -297,10 +297,13 @@ function printCharDataIgnore(path) {
     const location = chardata.location;
     response.push({
       offset: location.startOffset,
-      startLine: location.startLine,
-      endLine: location.endLine,
-      printed
-    });
+        endOffset: location.endOffset,
+        startLine: location.startLine,
+        endLine: location.endLine,
+        leadingWhitespace: /^[\t\n\r ]/.test(chardata.TEXT),
+        trailingWhitespace: /[\t\n\r ]$/.test(chardata.TEXT),
+        printed
+      });
   }, "chardata");
 
   return response;
@@ -342,6 +345,7 @@ function printElementFragments(path, opts, print) {
       ({ node: referenceNode }) => ({
         type: "reference",
         offset: referenceNode.location.startOffset,
+        endOffset: referenceNode.location.endOffset,
         startLine: referenceNode.location.startLine,
         endLine: referenceNode.location.endLine,
         printed: print()
@@ -505,10 +509,28 @@ function printElement(path, opts, print) {
     fragments.forEach((node, index) => {
       if (index !== 0) {
         if (node.startLine - lastLine >= 2) {
-          docs.push(hardline, hardline);
-        } else {
+        docs.push(hardline, hardline);
+      } else if (delimiter === " ") {
+        // Only put a space between text and reference fragments when the
+        // source had whitespace there. Joining every fragment with a
+        // space changes the content, for example "a&lt;b" became
+        // "a &lt; b".
+        const previous = fragments[index - 1];
+        const between =
+          previous.endOffset === undefined
+            ? ""
+            : opts.originalText.slice(previous.endOffset + 1, node.offset);
+
+        if (
+          previous.trailingWhitespace ||
+          node.leadingWhitespace ||
+          /[\t\n\r ]/.test(between)
+        ) {
           docs.push(delimiter);
         }
+      } else {
+        docs.push(delimiter);
+      }
       }
 
       docs.push(node.printed);

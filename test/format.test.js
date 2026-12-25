@@ -65,6 +65,32 @@ test("singleAttributePerLine => true", async () => {
   expect(formatted).toMatchSnapshot();
 });
 
+test("xmlWhitespaceSensitivity => ignore keeps entity spacing", async () => {
+  const opts = { xmlWhitespaceSensitivity: "ignore" };
+
+  // No space is added around a reference that touches the text.
+  expect(await format("<root>a&lt;b</root>", opts)).toBe(
+    "<root>\n  a&lt;b\n</root>\n"
+  );
+  expect(await format("<root>&lt;&gt;</root>", opts)).toBe(
+    "<root>\n  &lt;&gt;\n</root>\n"
+  );
+
+  // A space that was in the source stays.
+  expect(await format("<root>a &lt;b</root>", opts)).toBe(
+    "<root>\n  a &lt;b\n</root>\n"
+  );
+  expect(await format("<root>a&lt; b</root>", opts)).toBe(
+    "<root>\n  a&lt; b\n</root>\n"
+  );
+  expect(await format("<root>one &lt; two</root>", opts)).toBe(
+    "<root>\n  one &lt; two\n</root>\n"
+  );
+  expect(await format("<root>&lt; &gt;</root>", opts)).toBe(
+    "<root>\n  &lt; &gt;\n</root>\n"
+  );
+});
+
 test("xmlWhitespaceSensitivity => preserve", async () => {
   const formatted = await format(fixture, {
     xmlWhitespaceSensitivity: "preserve"
