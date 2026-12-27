@@ -314,8 +314,9 @@ function printElementFragments(path, opts, print) {
 
   if (children.chardata.length > 0) {
     if (
-      children.chardata.some((chardata) => !!chardata.TEXT) &&
-      opts.xmlWhitespaceSensitivity === "preserve"
+      opts.xmlWhitespaceSensitivity === "preserve" &&
+      (children.reference.length > 0 ||
+        children.chardata.some((chardata) => !!chardata.TEXT))
     ) {
       response = response.concat(printCharDataPreserve(path, print));
     } else {
@@ -460,7 +461,8 @@ function printElement(path, opts, print) {
 
     if (
       opts.xmlWhitespaceSensitivity === "preserve" &&
-      fragments.some(({ whitespace }) => whitespace)
+      (content.reference.length > 0 ||
+        fragments.some(({ whitespace }) => whitespace))
     ) {
       return group([
         openTag,

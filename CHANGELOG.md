@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) a
 
 ## [Unreleased]
 
+### Fixed
+
+- Preserve whitespace around entity and character references in preserve mode.
+
 ## [3.4.2] - 2025-07-08
 
 ### Changed

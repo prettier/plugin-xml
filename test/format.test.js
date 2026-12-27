@@ -73,6 +73,18 @@ test("xmlWhitespaceSensitivity => preserve", async () => {
   expect(formatted).toMatchSnapshot();
 });
 
+test.each(["&apos;&apos;", "&#39; &#x27;", " &#39; ", "&apos;word&apos;"])(
+  "preserve keeps the text around XML references (%s)",
+  async (text) => {
+    const input = `<root><value>${text}</value></root>`;
+    const formatted = await format(input, {
+      xmlWhitespaceSensitivity: "preserve"
+    });
+
+    expect(formatted).toBe(`<root>\n  <value>${text}</value>\n</root>\n`);
+  }
+);
+
 test("xmlSortAttributesByKey => true", async () => {
   const formatted = await format(fixture, {
     xmlSortAttributesByKey: true
